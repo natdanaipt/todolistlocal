@@ -1,18 +1,24 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-// Set default notification handler behavior
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+// Web doesn't support expo-notifications — guard every call with Platform check
+const IS_NATIVE = Platform.OS === 'ios' || Platform.OS === 'android';
+
+if (IS_NATIVE) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+}
 
 export const requestNotificationPermissions = async (): Promise<boolean> => {
+  if (!IS_NATIVE) return false; // Silently skip on Web
+
   try {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
@@ -20,9 +26,7 @@ export const requestNotificationPermissions = async (): Promise<boolean> => {
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
     }
-    if (finalStatus !== 'granted') {
-      return false;
-    }
+    if (finalStatus !== 'granted') return false;
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('task-reminders', {
@@ -45,7 +49,7 @@ export const scheduleTaskNotification = async (
   dueDateIso?: string,
   dueTimeStr?: string
 ): Promise<string | undefined> => {
-  if (!dueDateIso) return undefined;
+  if (!IS_NATIVE || !dueDateIso) return undefined; // Skip on Web
 
   try {
     const hasPermission = await requestNotificationPermissions();
@@ -59,11 +63,7 @@ export const scheduleTaskNotification = async (
       }
     }
 
-    const now = new Date();
-    if (targetDate.getTime() <= now.getTime()) {
-      // Date/time is in the past, don't schedule notification
-      return undefined;
-    }
+    if (targetDate.getTime() <= Date.now()) return undefined;
 
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
@@ -87,7 +87,8 @@ export const scheduleTaskNotification = async (
 };
 
 export const cancelTaskNotification = async (notificationId?: string): Promise<void> => {
-  if (!notificationId) return;
+  if (!IS_NATIVE || !notificationId) return; // Skip on Web
+
   try {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch (error) {

@@ -239,30 +239,75 @@ export const TaskModal: React.FC<TaskModalProps> = ({ visible, onClose, taskToEd
                     })}
                   </ScrollView>
 
-                  {/* Due Date & Time */}
+                  {/* Due Date & Time — cross-platform */}
                   <Text style={[styles.label, { color: colors.textSecondary }]}>Due Date & Time</Text>
                   <View style={styles.dateRow}>
-                    <TouchableOpacity
-                      onPress={() => setShowDatePicker(true)}
-                      style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}
-                    >
-                      <Calendar size={15} color={colors.primary} />
-                      <Text style={[styles.dateBtnText, { color: colors.text }]}>
-                        {dueDate || 'Select Date'}
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => setShowTimePicker(true)}
-                      style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}
-                    >
-                      <Clock size={15} color={colors.primary} />
-                      <Text style={[styles.dateBtnText, { color: colors.text }]}>
-                        {dueTime || 'Select Time'}
-                      </Text>
-                    </TouchableOpacity>
+                    {Platform.OS === 'web' ? (
+                      // ── Web: native HTML date/time inputs ──
+                      <>
+                        <View style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}>
+                          <Calendar size={15} color={colors.primary} />
+                          <input
+                            type="date"
+                            value={dueDate}
+                            onChange={(e: any) => setDueDate(e.target.value)}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              color: colors.text as string,
+                              fontSize: 13,
+                              fontWeight: '500',
+                              outline: 'none',
+                              flex: 1,
+                              cursor: 'pointer',
+                            }}
+                          />
+                        </View>
+                        <View style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}>
+                          <Clock size={15} color={colors.primary} />
+                          <input
+                            type="time"
+                            value={dueTime}
+                            onChange={(e: any) => setDueTime(e.target.value)}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              color: colors.text as string,
+                              fontSize: 13,
+                              fontWeight: '500',
+                              outline: 'none',
+                              flex: 1,
+                              cursor: 'pointer',
+                            }}
+                          />
+                        </View>
+                      </>
+                    ) : (
+                      // ── iOS / Android: native DateTimePicker ──
+                      <>
+                        <TouchableOpacity
+                          onPress={() => setShowDatePicker(true)}
+                          style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}
+                        >
+                          <Calendar size={15} color={colors.primary} />
+                          <Text style={[styles.dateBtnText, { color: colors.text }]}>
+                            {dueDate || 'Select Date'}
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => setShowTimePicker(true)}
+                          style={[styles.dateBtn, { backgroundColor: colors.surface, borderColor: colors.inputBorder }]}
+                        >
+                          <Clock size={15} color={colors.primary} />
+                          <Text style={[styles.dateBtnText, { color: colors.text }]}>
+                            {dueTime || 'Select Time'}
+                          </Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
                   </View>
 
-                  {showDatePicker && (
+                  {showDatePicker && Platform.OS !== 'web' && (
                     <DateTimePicker
                       value={dueDate ? new Date(dueDate) : new Date()}
                       mode="date"
@@ -270,7 +315,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ visible, onClose, taskToEd
                       onChange={onDateChange}
                     />
                   )}
-                  {showTimePicker && (
+                  {showTimePicker && Platform.OS !== 'web' && (
                     <DateTimePicker
                       value={new Date()}
                       mode="time"

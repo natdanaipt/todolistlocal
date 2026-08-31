@@ -1,0 +1,68 @@
+import { Category } from '../types/task';
+
+export const CATEGORIES: Category[] = [
+  {
+    id: 'all',
+    label: 'All Tasks',
+    iconName: 'layers',
+    color: '#6366F1',
+    lightBg: '#EEF2FF',
+    darkBg: 'rgba(99, 102, 241, 0.2)',
+  },
+  {
+    id: 'work',
+    label: 'Work',
+    iconName: 'briefcase',
+    color: '#3B82F6',
+    lightBg: '#EFF6FF',
+    darkBg: 'rgba(59, 130, 246, 0.2)',
+  },
+  {
+    id: 'personal',
+    label: 'Personal',
+    iconName: 'user',
+    color: '#EC4899',
+    lightBg: '#FDF2F8',
+    darkBg: 'rgba(236, 72, 153, 0.2)',
+  },
+  {
+    id: 'study',
+    label: 'Study',
+    iconName: 'book-open',
+    color: '#8B5CF6',
+    lightBg: '#F5F3FF',
+    darkBg: 'rgba(139, 92, 246, 0.2)',
+  },
+  {
+    id: 'shopping',
+    label: 'Shopping',
+    iconName: 'shopping-cart',
+    color: '#10B981',
+    lightBg: '#ECFDF5',
+    darkBg: 'rgba(16, 185, 129, 0.2)',
+  },
+  {
+    id: 'health',
+    label: 'Health',
+    iconName: 'heart',
+    color: '#EF4444',
+    lightBg: '#FEF2F2',
+    darkBg: 'rgba(239, 68, 68, 0.2)',
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    iconName: 'dollar-sign',
+    color: '#F59E0B',
+    lightBg: '#FFFBEB',
+    darkBg: 'rgba(245, 158, 11, 0.2)',
+  },
+  {
+    id: 'general',
+    label: 'General',
+    iconName: 'check-square',
+    color: '#64748B',
+    lightBg: '#F1F5F9',
+    darkBg: 'rgba(100, 116, 139, 0.2)',
+  },
+];

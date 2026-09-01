@@ -47,6 +47,7 @@ const isOverdue = (task: Task): boolean => {
   return due < today;
 };
 
+// ข้อมูลตัวอย่างเริ่มต้น (Initial Mock Data)
 const INITIAL_DEMO_TASKS: Task[] = [
   {
     id: 'demo-1',
@@ -55,7 +56,7 @@ const INITIAL_DEMO_TASKS: Task[] = [
     priority: 'high',
     category: 'study',
     completed: false,
-    dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    dueDate: new Date().toISOString().split('T')[0],
     dueTime: '23:59',
     subtasks: [
       { id: 'st-1', title: 'Implement Reanimated UI', completed: true },
@@ -67,6 +68,51 @@ const INITIAL_DEMO_TASKS: Task[] = [
   },
   {
     id: 'demo-2',
+    title: 'ทำงานภาษาอังกฤษให้เสร็จภายในวันนี้',
+    note: 'Complete English homework assignment before midnight submission.',
+    priority: 'high',
+    category: 'work',
+    completed: false,
+    dueDate: new Date().toISOString().split('T')[0],
+    dueTime: '18:00',
+    subtasks: [
+      { id: 'st-201', title: 'Write English essay outline', completed: true },
+      { id: 'st-202', title: 'Review grammar and vocabulary', completed: false },
+    ],
+    createdAt: new Date().toISOString(),
+    recurring: 'none',
+  },
+  {
+    id: 'demo-3',
+    title: 'Buy Groceries & Weekly Meal Prep',
+    note: 'Organic vegetables, chicken breast, coffee beans, and green tea.',
+    priority: 'medium',
+    category: 'shopping',
+    completed: false,
+    dueDate: new Date(Date.now() - 86400000).toISOString().split('T')[0], // Overdue
+    dueTime: '15:30',
+    subtasks: [
+      { id: 'st-6', title: 'Buy Fresh Produce', completed: false },
+      { id: 'st-7', title: 'Buy Snacks', completed: false },
+    ],
+    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+    recurring: 'weekly',
+  },
+  {
+    id: 'demo-4',
+    title: 'ล้างจานให้แม่',
+    note: 'ทำความสะอาดจานชามในครัวให้เรียบร้อยช่วงเย็น',
+    priority: 'medium',
+    category: 'work',
+    completed: false,
+    dueDate: new Date().toISOString().split('T')[0],
+    dueTime: '18:00',
+    subtasks: [],
+    createdAt: new Date(Date.now() - 3600000 * 3).toISOString(),
+    recurring: 'daily',
+  },
+  {
+    id: 'demo-5',
     title: 'Design Dark & Light Theme System',
     note: 'Ensure optimal contrast ratio and high quality typography.',
     priority: 'medium',
@@ -82,23 +128,7 @@ const INITIAL_DEMO_TASKS: Task[] = [
     recurring: 'none',
   },
   {
-    id: 'demo-3',
-    title: 'Buy Groceries & Weekly Meal Prep',
-    note: 'Organic vegetables, chicken breast, coffee beans, and green tea.',
-    priority: 'low',
-    category: 'shopping',
-    completed: false,
-    dueDate: new Date(Date.now() - 86400000).toISOString().split('T')[0], // Yesterday = overdue
-    dueTime: '15:30',
-    subtasks: [
-      { id: 'st-6', title: 'Buy Fresh Produce', completed: false },
-      { id: 'st-7', title: 'Buy Snacks', completed: false },
-    ],
-    createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-    recurring: 'weekly',
-  },
-  {
-    id: 'demo-4',
+    id: 'demo-6',
     title: 'Morning Workout Routine',
     note: '30 minutes cardio + stretching',
     priority: 'medium',
@@ -128,8 +158,9 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const init = async () => {
       setIsLoading(true);
       const storedTasks = await loadTasksFromStorage();
+      
+      // ปรับปรุงเงื่อนไข: หากไม่มีข้อมูล หรือใน Storage มีข้อมูลว่างเปล่าให้ดึง INITIAL_DEMO_TASKS ทันที
       if (storedTasks && storedTasks.length > 0) {
-        // Migrate old tasks that don't have recurring field
         const migrated = storedTasks.map((t: any) => ({
           ...t,
           recurring: t.recurring || 'none',
@@ -203,7 +234,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await cancelTaskNotification(taskToDelete.notificationId);
     }
 
-    // Set undo state
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     setPendingUndo({ task: taskToDelete, index: taskIndex });
     undoTimerRef.current = setTimeout(() => {
@@ -235,7 +265,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       triggerSuccessHaptic();
       if (task.notificationId) await cancelTaskNotification(task.notificationId);
 
-      // Handle recurring: if recurring, schedule next occurrence
       if (task.recurring !== 'none' && task.dueDate) {
         const currentDue = new Date(task.dueDate);
         const daysToAdd = task.recurring === 'daily' ? 1 : 7;
@@ -332,7 +361,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const overdue = tasks.filter((t) => isOverdue(t)).length;
     const completionPercentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-    // Weekly completed
     const weekAgo = new Date();
     weekAgo.setDate(weekAgo.getDate() - 7);
     const weeklyCompleted = tasks.filter((t) => t.completed && new Date(t.createdAt) >= weekAgo).length;
